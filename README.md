@@ -1,182 +1,208 @@
 <p align="center">
-  <img src="res/logo-header.svg" alt="RustDesk - Your remote desktop"><br>
-  <a href="#raw-steps-to-build">Build</a> •
-  <a href="#how-to-build-with-docker">Docker</a> •
-  <a href="#file-structure">Structure</a> •
-  <a href="#screenshots">Screenshots</a><br>
-  [<a href="docs/README-UA.md">Українська</a>] | [<a href="docs/README-CS.md">česky</a>] | [<a href="docs/README-ZH.md">中文</a>] | [<a href="docs/README-HU.md">Magyar</a>] | [<a href="docs/README-ES.md">Español</a>] | [<a href="docs/README-FA.md">فارسی</a>] | [<a href="docs/README-FR.md">Français</a>] | [<a href="docs/README-DE.md">Deutsch</a>] | [<a href="docs/README-PL.md">Polski</a>] | [<a href="docs/README-ID.md">Indonesian</a>] | [<a href="docs/README-FI.md">Suomi</a>] | [<a href="docs/README-ML.md">മലയാളം</a>] | [<a href="docs/README-JP.md">日本語</a>] | [<a href="docs/README-NL.md">Nederlands</a>] | [<a href="docs/README-IT.md">Italiano</a>] | [<a href="docs/README-RU.md">Русский</a>] | [<a href="docs/README-PTPT.md">Português (Portugal)</a>] | [<a href="docs/README-PTBR.md">Português (Brasil)</a>] | [<a href="docs/README-EO.md">Esperanto</a>] | [<a href="docs/README-KR.md">한국어</a>] | [<a href="docs/README-AR.md">العربي</a>] | [<a href="docs/README-VN.md">Tiếng Việt</a>] | [<a href="docs/README-DA.md">Dansk</a>] | [<a href="docs/README-GR.md">Ελληνικά</a>] | [<a href="docs/README-TR.md">Türkçe</a>] | [<a href="docs/README-NO.md">Norsk</a>] | [<a href="docs/README-RO.md">Română</a>] | [<a href="docs/README-KA.md">ქართული</a>]<br>
-  <b>We need your help to translate this README, <a href="https://github.com/rustdesk/rustdesk/tree/master/src/lang">RustDesk UI</a> and <a href="https://github.com/rustdesk/doc.rustdesk.com">RustDesk Doc</a> to your native language</b>
+  <img src="res/xeondesk-logo.svg" alt="XeonDesk" width="128"><br>
+  <b>XeonDesk</b> — remote desktop by Xeon Technology<br>
+  <a href="#features">Features</a> •
+  <a href="#servers">Servers</a> •
+  <a href="#building">Building</a> •
+  <a href="#build-with-docker">Docker</a> •
+  <a href="#project-layout">Layout</a> •
+  <a href="#license">License</a>
 </p>
 
 > [!Caution]
-> **Misuse Disclaimer:** <br>
-> The developers of RustDesk do not condone or support any unethical or illegal use of this software. Misuse, such as unauthorized access, control or invasion of privacy, is strictly against our guidelines. The authors are not responsible for any misuse of the application.
+> **Misuse disclaimer:** XeonDesk is meant for remote access you are authorized to perform. Unauthorized access, control of another person's device, or invasion of privacy is against our guidelines and may be illegal. The authors are not responsible for misuse of this software.
 
+XeonDesk is a cross-platform remote desktop client written in Rust with a Flutter UI. It is a rebranded fork of [RustDesk](https://github.com/rustdesk/rustdesk) that connects to Xeon's own rendezvous/relay servers out of the box, so it works with no setup on the user's side.
 
-Chat with us: [Discord](https://discord.gg/nDceKgxnkV) | [Twitter](https://twitter.com/rustdesk) | [Reddit](https://www.reddit.com/r/rustdesk) | [YouTube](https://www.youtube.com/@rustdesk)
+## Features
 
-[![RustDesk Server Pro](https://img.shields.io/badge/RustDesk%20Server%20Pro-Advanced%20Features-blue)](https://rustdesk.com/pricing.html)
+- Remote control of Windows, macOS and Linux desktops, plus Android and iOS clients
+- Direct peer-to-peer connections (TCP hole punching), falling back to a relay
+- End-to-end encrypted sessions
+- File transfer, clipboard sync, audio, and TCP tunneling
+- Hardware video codecs where available
+- Unattended access with a permanent password
 
-Yet another remote desktop solution, written in Rust. Works out of the box with no configuration required. You have full control of your data, with no concerns about security. You can use our rendezvous/relay server, [set up your own](https://rustdesk.com/server), or [write your own rendezvous/relay server](https://github.com/rustdesk/rustdesk-server-demo).
+## Servers
 
-![image](https://user-images.githubusercontent.com/71636191/171661982-430285f0-2e12-4b1d-9957-4a58e375304d.png)
+Builds of XeonDesk use these rendezvous servers by default:
 
-RustDesk welcomes contribution from everyone. See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for help getting started.
+- `rs.xeonsoftware.com`
+- `rs.xeontechnology.ltd`
 
-[**FAQ**](https://github.com/rustdesk/rustdesk/wiki/FAQ)
+The servers and their public key are compiled in from [`libs/hbb_common/src/config.rs`](libs/hbb_common/src/config.rs) (`RENDEZVOUS_SERVERS` and `RS_PUB_KEY`). To point a build at a different server, change those two constants, or set the ID server, relay server and key in the app under **Settings → Network**.
 
-[**BINARY DOWNLOAD**](https://github.com/rustdesk/rustdesk/releases)
+## Downloads
 
-[**NIGHTLY BUILD**](https://github.com/rustdesk/rustdesk/releases/tag/nightly)
+Release builds are published on the [Releases](https://github.com/Xeon-Technology/xeondesk/releases) page of this repository.
 
-[<img src="https://f-droid.org/badge/get-it-on.png"
-    alt="Get it on F-Droid"
-    height="80">](https://f-droid.org/en/packages/com.carriez.flutter_hbb)
-[<img src="https://flathub.org/api/badge?svg&locale=en"
-    alt="Get it on Flathub"
-    height="80">](https://flathub.org/apps/com.rustdesk.RustDesk)
+## Building
 
-## Dependencies
+Desktop and mobile releases use the Flutter UI. The release pipeline in [`.github/workflows/flutter-build.yml`](.github/workflows/flutter-build.yml) is the reference for exact toolchain versions and per-platform steps. The legacy Sciter UI still builds for quick local development, which is what the steps below cover.
 
-Desktop versions use Flutter or Sciter (deprecated) for GUI. This tutorial is for Sciter only, since it is easier and more friendly to start. Check out our [CI](https://github.com/rustdesk/rustdesk/blob/master/.github/workflows/flutter-build.yml) for building the Flutter version.
+`hbb_common` is vendored in `libs/hbb_common`, so a plain clone is enough — no submodules to initialize.
 
-Please download Sciter dynamic library yourself.
+### Requirements
 
-[Windows](https://raw.githubusercontent.com/c-smile/sciter-sdk/master/bin.win/x64/sciter.dll) |
-[Linux](https://raw.githubusercontent.com/c-smile/sciter-sdk/master/bin.lnx/x64/libsciter-gtk.so) |
-[macOS](https://raw.githubusercontent.com/c-smile/sciter-sdk/master/bin.osx/libsciter.dylib)
+- Rust (via [rustup](https://rustup.rs)) and a C/C++ toolchain
+- [vcpkg](https://github.com/microsoft/vcpkg), with the `VCPKG_ROOT` environment variable pointing at it
+- The Sciter runtime library for your platform, placed next to the binary (for example in `target/debug`):
+  [Windows](https://raw.githubusercontent.com/c-smile/sciter-sdk/master/bin.win/x64/sciter.dll) |
+  [Linux](https://raw.githubusercontent.com/c-smile/sciter-sdk/master/bin.lnx/x64/libsciter-gtk.so) |
+  [macOS](https://raw.githubusercontent.com/c-smile/sciter-sdk/master/bin.osx/libsciter.dylib)
 
-## Raw Steps to build
+Install the native libraries with vcpkg:
 
-- Prepare your Rust development env and C++ build env
+```sh
+# Windows
+vcpkg install libvpx:x64-windows-static libyuv:x64-windows-static opus:x64-windows-static aom:x64-windows-static
 
-- Install [vcpkg](https://github.com/microsoft/vcpkg), and set `VCPKG_ROOT` env variable correctly
+# Linux / macOS
+vcpkg install libvpx libyuv opus aom
+```
 
-  - Windows: vcpkg install libvpx:x64-windows-static libyuv:x64-windows-static opus:x64-windows-static aom:x64-windows-static
-  - Linux/macOS: vcpkg install libvpx libyuv opus aom
+Then build and run:
 
-- run `cargo run`
+```sh
+cargo run
+```
 
-## [Build](https://rustdesk.com/docs/en/dev/build/)
+### Flutter build
 
-## How to Build on Linux
+With Flutter installed and the Rust prerequisites above in place:
 
-### Ubuntu 18 (Debian 10)
+```sh
+python3 build.py --flutter            # add --hwcodec to enable hardware codecs
+```
+
+Run `python3 build.py --help` for the full list of options (`--portable`, `--vram`, `--unix-file-copy-paste`, `--no-drm`, …).
+
+### Linux packages
+
+<details>
+<summary>Ubuntu / Debian</summary>
 
 ```sh
 sudo apt install -y zip g++ gcc git curl wget nasm yasm libgtk-3-dev clang libxcb-randr0-dev libxdo-dev \
         libxfixes-dev libxcb-shape0-dev libxcb-xfixes0-dev libasound2-dev libpulse-dev cmake make \
         libclang-dev ninja-build libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
 ```
+</details>
 
-### openSUSE Tumbleweed
+<details>
+<summary>Fedora / CentOS</summary>
 
 ```sh
-sudo zypper install gcc-c++ git curl wget nasm yasm gcc gtk3-devel clang libxcb-devel libXfixes-devel cmake alsa-lib-devel gstreamer-devel gstreamer-plugins-base-devel xdotool-devel
+sudo yum -y install gcc-c++ git curl wget nasm yasm gcc gtk3-devel clang libxcb-devel libxdo-devel libXfixes-devel \
+        pulseaudio-libs-devel cmake alsa-lib-devel gstreamer1-devel gstreamer1-plugins-base-devel
 ```
 
-### Fedora 28 (CentOS 8)
+On Fedora, libvpx from vcpkg may need to be rebuilt with `-fPIC`:
 
 ```sh
-sudo yum -y install gcc-c++ git curl wget nasm yasm gcc gtk3-devel clang libxcb-devel libxdo-devel libXfixes-devel pulseaudio-libs-devel cmake alsa-lib-devel gstreamer1-devel gstreamer1-plugins-base-devel
-```
-
-### Arch (Manjaro)
-
-```sh
-sudo pacman -Syu --needed unzip git cmake gcc curl wget yasm nasm zip make pkg-config clang gtk3 xdotool libxcb libxfixes alsa-lib pipewire
-```
-
-### Install vcpkg
-
-```sh
-git clone https://github.com/microsoft/vcpkg
-cd vcpkg
-git checkout 2023.04.15
-cd ..
-vcpkg/bootstrap-vcpkg.sh
-export VCPKG_ROOT=$HOME/vcpkg
-vcpkg/vcpkg install libvpx libyuv opus aom
-```
-
-### Fix libvpx (For Fedora)
-
-```sh
-cd vcpkg/buildtrees/libvpx/src
-cd *
+cd vcpkg/buildtrees/libvpx/src/*
 ./configure
 sed -i 's/CFLAGS+=-I/CFLAGS+=-fPIC -I/g' Makefile
 sed -i 's/CXXFLAGS+=-I/CXXFLAGS+=-fPIC -I/g' Makefile
 make
 cp libvpx.a $HOME/vcpkg/installed/x64-linux/lib/
-cd
 ```
+</details>
 
-### Build
+<details>
+<summary>openSUSE Tumbleweed</summary>
 
 ```sh
+sudo zypper install gcc-c++ git curl wget nasm yasm gcc gtk3-devel clang libxcb-devel libXfixes-devel cmake \
+        alsa-lib-devel gstreamer-devel gstreamer-plugins-base-devel xdotool-devel
+```
+</details>
+
+<details>
+<summary>Arch / Manjaro</summary>
+
+```sh
+sudo pacman -Syu --needed unzip git cmake gcc curl wget yasm nasm zip make pkg-config clang gtk3 xdotool \
+        libxcb libxfixes alsa-lib pipewire
+```
+</details>
+
+Full Linux walkthrough:
+
+```sh
+# vcpkg
+git clone https://github.com/microsoft/vcpkg
+vcpkg/bootstrap-vcpkg.sh
+export VCPKG_ROOT=$HOME/vcpkg
+vcpkg/vcpkg install libvpx libyuv opus aom
+
+# Rust
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 source $HOME/.cargo/env
-git clone --recurse-submodules https://github.com/rustdesk/rustdesk
-cd rustdesk
+
+# XeonDesk
+git clone https://github.com/Xeon-Technology/xeondesk
+cd xeondesk
 mkdir -p target/debug
-wget https://raw.githubusercontent.com/c-smile/sciter-sdk/master/bin.lnx/x64/libsciter-gtk.so
-mv libsciter-gtk.so target/debug
-VCPKG_ROOT=$HOME/vcpkg cargo run
+wget -P target/debug https://raw.githubusercontent.com/c-smile/sciter-sdk/master/bin.lnx/x64/libsciter-gtk.so
+cargo run
 ```
 
-## How to build with Docker
+## Build with Docker
 
-Begin by cloning the repository and building the Docker container:
+Build the builder image once:
 
 ```sh
-git clone https://github.com/rustdesk/rustdesk
-cd rustdesk
-git submodule update --init --recursive
-docker build -t "rustdesk-builder" .
+git clone https://github.com/Xeon-Technology/xeondesk
+cd xeondesk
+docker build -t xeondesk-builder .
 ```
 
-Then, each time you need to build the application, run the following command:
+Then build the app whenever you need to:
 
 ```sh
-docker run --rm -it -v $PWD:/home/user/rustdesk -v rustdesk-git-cache:/home/user/.cargo/git -v rustdesk-registry-cache:/home/user/.cargo/registry -e PUID="$(id -u)" -e PGID="$(id -g)" rustdesk-builder
+docker run --rm -it \
+  -v $PWD:/home/user/rustdesk \
+  -v xeondesk-git-cache:/home/user/.cargo/git \
+  -v xeondesk-registry-cache:/home/user/.cargo/registry \
+  -e PUID="$(id -u)" -e PGID="$(id -g)" \
+  xeondesk-builder
 ```
 
-Note that the first build may take longer before dependencies are cached, subsequent builds will be faster. Additionally, if you need to specify different arguments to the build command, you may do so at the end of the command in the `<OPTIONAL-ARGS>` position. For instance, if you wanted to build an optimized release version, you would run the command above followed by `--release`. The resulting executable will be available in the target folder on your system, and can be run with:
+Append `--release` for an optimized build. The binary lands in `target/debug/rustdesk` or `target/release/rustdesk`; run it from the repository root so it finds its resources. The first build is slow while dependencies are cached.
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| [`src/`](src) | The Rust app |
+| [`src/server/`](src/server) | Audio, clipboard, input and video services, and network connections |
+| [`src/client.rs`](src/client.rs) | Starting a peer connection |
+| [`src/rendezvous_mediator.rs`](src/rendezvous_mediator.rs) | Talks to the rendezvous server; waits for a direct (hole-punched) or relayed connection |
+| [`src/platform/`](src/platform) | Platform-specific code |
+| [`src/lang/`](src/lang) | UI translations |
+| [`src/ui/`](src/ui) | Legacy Sciter UI (deprecated) |
+| [`flutter/`](flutter) | Flutter UI for desktop and mobile |
+| [`libs/hbb_common/`](libs/hbb_common) | Config, rendezvous protocol, TCP/UDP wrappers shared with the server |
+| [`libs/base/`](libs/base) | Client-only code: option keys, message protocol, file transfer |
+| [`libs/scrap/`](libs/scrap) | Screen capture and video codecs |
+| [`libs/enigo/`](libs/enigo) | Keyboard and mouse control |
+| [`libs/clipboard/`](libs/clipboard) | Clipboard and file copy/paste |
+| [`res/`](res) | Icons, packaging files and helper scripts |
+
+### Icons
+
+All app, tray and platform icons are generated from the geometry in [`res/xeondesk-logo.svg`](res/xeondesk-logo.svg). To regenerate them after a logo change:
 
 ```sh
-target/debug/rustdesk
+pip install pillow resvg_py
+python3 res/gen_xeondesk_icons.py .
 ```
 
-Or, if you're running a release executable:
+## Contributing
 
-```sh
-target/release/rustdesk
-```
+Contributor guidelines for code style, tests and PR scope are in [AGENTS.md](AGENTS.md) and [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 
-Please ensure that you run these commands from the root of the RustDesk repository, or the application may not find the required resources. Also note that other cargo subcommands such as `install` or `run` are not currently supported via this method as they would install or run the program inside the container instead of the host.
+## License
 
-## File Structure
-
-- **[libs/hbb_common](https://github.com/rustdesk/hbb_common)**: config, tcp/udp wrapper, and some other utility functions shared with the server
-- **[libs/base](https://github.com/rustdesk/rustdesk/tree/master/libs/base)**: protobuf, fs functions for file transfer, keyboard and platform code used only by this app
-- **[libs/scrap](https://github.com/rustdesk/rustdesk/tree/master/libs/scrap)**: screen capture and video codecs
-- **[libs/enigo](https://github.com/rustdesk/rustdesk/tree/master/libs/enigo)**: platform specific keyboard/mouse control
-- **[libs/clipboard](https://github.com/rustdesk/rustdesk/tree/master/libs/clipboard)**: file copy and paste implementation for Windows, Linux, macOS.
-- **[src/ui](https://github.com/rustdesk/rustdesk/tree/master/src/ui)**: obsolete Sciter UI (deprecated)
-- **[src/server](https://github.com/rustdesk/rustdesk/tree/master/src/server)**: audio/clipboard/input/video services, and network connections
-- **[src/client.rs](https://github.com/rustdesk/rustdesk/tree/master/src/client.rs)**: start a peer connection
-- **[src/rendezvous_mediator.rs](https://github.com/rustdesk/rustdesk/tree/master/src/rendezvous_mediator.rs)**: Communicate with [rustdesk-server](https://github.com/rustdesk/rustdesk-server), wait for remote direct (TCP hole punching) or relayed connection
-- **[src/platform](https://github.com/rustdesk/rustdesk/tree/master/src/platform)**: platform specific code
-- **[flutter](https://github.com/rustdesk/rustdesk/tree/master/flutter)**: Flutter code for desktop and mobile
-
-## Screenshots
-
-![Connection Manager](https://github.com/rustdesk/rustdesk/assets/28412477/db82d4e7-c4bc-4823-8e6f-6af7eadf7651)
-
-![Connected to a Windows PC](https://github.com/rustdesk/rustdesk/assets/28412477/9baa91e9-3362-4d06-aa1a-7518edcbd7ea)
-
-![File Transfer](https://github.com/rustdesk/rustdesk/assets/28412477/39511ad3-aa9a-4f8c-8947-1cce286a46ad)
-
-![TCP Tunneling](https://github.com/rustdesk/rustdesk/assets/28412477/78e8708f-e87e-4570-8373-1360033ea6c5)
-
+XeonDesk is licensed under the [GNU Affero General Public License v3.0](LICENCE). It is based on [RustDesk](https://github.com/rustdesk/rustdesk); thanks to the RustDesk authors and contributors for the work this project builds on.
