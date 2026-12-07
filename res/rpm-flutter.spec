@@ -3,7 +3,7 @@ Version:    1.5.4
 Release:    0
 Summary:    RPM package
 License:    GPL-3.0
-URL:        https://github.com/Xeon-Technology/rustdesk
+URL:        https://github.com/Xeon-Technology/xeondesk
 Vendor:     Xeon <admin@xeon.email>
 Conflicts:  rustdesk
 Requires:   gtk3 libxcb libXfixes alsa-lib libva gstreamer1-plugins-base
