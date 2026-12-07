@@ -66,6 +66,11 @@ void showServerSettings(OverlayDialogManager dialogManager,
       ServerConfig.fromOptions(options), dialogManager, setState);
 }
 
+// Shown in place of the stored values while the Rust side pins the servers to its built-in
+// RENDEZVOUS_SERVERS and RS_PUB_KEY (lock_server_settings in src/common.rs).
+const _kBuiltinIdServers = 'rs.xeonsoftware.com, rs.xeontechnology.ltd';
+const _kBuiltinKey = 'o6NiFOiVsAKkiqgZiifrJ8iNUJVuYcBwDGHtzzv2E1I=';
+
 void showServerSettingsWithValue(
     ServerConfig serverConfig,
     OverlayDialogManager dialogManager,
@@ -77,6 +82,11 @@ void showServerSettingsWithValue(
   final relayCtrl = TextEditingController(text: serverConfig.relayServer);
   final apiCtrl = TextEditingController(text: serverConfig.apiServer);
   final keyCtrl = TextEditingController(text: serverConfig.key);
+  final locked = isOptionFixed('custom-rendezvous-server');
+  if (locked) {
+    idCtrl.text = _kBuiltinIdServers;
+    keyCtrl.text = _kBuiltinKey;
+  }
 
   RxString idServerMsg = ''.obs;
   RxString relayServerMsg = ''.obs;
@@ -128,7 +138,8 @@ void showServerSettingsWithValue(
                     EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                 showLabelText: false,
                 validator: validator,
-                autofocus: autofocus,
+                autofocus: autofocus && !locked,
+                readOnly: locked,
               ).workaroundFreezeLinuxMint(),
             ),
           ],
@@ -140,6 +151,7 @@ void showServerSettingsWithValue(
         controller: controller,
         errorMsg: errorMsg,
         validator: validator,
+        readOnly: locked,
       ).workaroundFreezeLinuxMint();
     }
 
@@ -147,7 +159,7 @@ void showServerSettingsWithValue(
       title: Row(
         children: [
           Expanded(child: Text(translate('ID/Relay Server'))),
-          ...ServerConfigImportExportWidgets(controllers, errMsgs),
+          if (!locked) ...ServerConfigImportExportWidgets(controllers, errMsgs),
         ],
       ),
       content: ConstrainedBox(
@@ -159,12 +171,12 @@ void showServerSettingsWithValue(
                   buildField(translate('ID Server'), idCtrl, idServerMsg.value,
                       autofocus: true),
                   SizedBox(height: 8),
-                  if (!isIOS && !isWeb) ...[
+                  if (!isIOS && !isWeb && !locked) ...[
                     buildField(translate('Relay Server'), relayCtrl,
                         relayServerMsg.value),
                     SizedBox(height: 8),
                   ],
-                  buildField(
+                  if (!locked) buildField(
                     translate('API Server'),
                     apiCtrl,
                     apiServerMsg.value,
@@ -178,7 +190,7 @@ void showServerSettingsWithValue(
                       return null;
                     },
                   ),
-                  Padding(
+                  if (!locked) Padding(
                     padding: EdgeInsetsDirectional.only(
                       start: isDesktop || isWeb ? labelWidth + labelSpacing : 0,
                     ),
@@ -200,7 +212,9 @@ void showServerSettingsWithValue(
               )),
         ),
       ),
-      actions: [
+      actions: locked
+          ? [dialogButton('OK', onPressed: close)]
+          : [
         dialogButton('Cancel', onPressed: () {
           close();
         }, isOutline: true),
@@ -229,9 +243,11 @@ TextFormField serverSettingsTextFormField({
   bool autofocus = false,
   bool showLabelText = true,
   EdgeInsetsGeometry? contentPadding,
+  bool readOnly = false,
 }) {
   return TextFormField(
     controller: controller,
+    readOnly: readOnly,
     decoration: InputDecoration(
       labelText: showLabelText ? label : null,
       errorText: errorMsg.isEmpty ? null : errorMsg,

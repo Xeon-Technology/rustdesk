@@ -2515,7 +2515,18 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+// Pins the ID/relay/API server and key to the built-in values: an empty option makes the client
+// fall back to RENDEZVOUS_SERVERS and RS_PUB_KEY, and an overwritten option is neither read from
+// nor saved to the user's config, so the settings dialog, imports and --config cannot change it.
+fn lock_server_settings() {
+    let mut overwrite = config::OVERWRITE_SETTINGS.write().unwrap();
+    for key in ["custom-rendezvous-server", "relay-server", "api-server", "key"] {
+        overwrite.insert(key.to_owned(), String::new());
+    }
+}
+
 pub fn load_custom_client() {
+    lock_server_settings();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
@@ -2614,6 +2625,7 @@ pub fn get_dst_align_rgba() -> usize {
 }
 
 pub fn read_custom_client(config: &str) {
+    lock_server_settings();
     let Ok(data) = decode64(config) else {
         log::error!("Failed to decode custom client config");
         return;
