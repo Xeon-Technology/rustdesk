@@ -18,7 +18,7 @@ AppDir:
     id: xeondesk
     name: xeondesk
     icon: xeondesk
-    version: 1.5.4
+    version: 1.5.5
     exec: usr/share/xeondesk/xeondesk
     exec_args: $@
   apt:
