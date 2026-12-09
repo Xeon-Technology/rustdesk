@@ -2523,6 +2523,22 @@ fn lock_server_settings() {
     for key in ["custom-rendezvous-server", "relay-server", "api-server", "key"] {
         overwrite.insert(key.to_owned(), String::new());
     }
+    lock_account();
+}
+
+// The OSS hbbs has no account API and never starts the TCP key exchange a logged-in client waits
+// for, and an empty api-server would send logins to admin.rustdesk.com. A token left from an
+// earlier login would still make every connection time out, so drop it too.
+fn lock_account() {
+    config::HARD_SETTINGS
+        .write()
+        .unwrap()
+        .insert("disable-account".to_owned(), "Y".to_owned());
+    for key in ["access_token", "user_info"] {
+        if !LocalConfig::get_option(key).is_empty() {
+            LocalConfig::set_option(key.to_owned(), String::new());
+        }
+    }
 }
 
 pub fn load_custom_client() {
